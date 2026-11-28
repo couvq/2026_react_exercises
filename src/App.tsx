@@ -1,5 +1,4 @@
-import Kanban from "./examples/kanban"
 
-const App = () => <Kanban title="Sprint 25" />
+const App = () => <div>TODO</div>
 
 export default App
