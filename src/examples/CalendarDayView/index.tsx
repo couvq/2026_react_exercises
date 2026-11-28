@@ -82,19 +82,31 @@ const CalendarDayView = ({ data }: CalendarDayProps) => {
           width: "100vw",
         }}
       >
-        {DAY_HOUR_LABELS.map((label, i) => (
-          <div style={{ color: "white", height: HOUR_HEIGHT }} id="hour" key={label}>
-            <hr />
-            <p>{label}</p>
+        {DAY_HOUR_LABELS.map((label) => (
+          <div
+            style={{
+              color: "white",
+              height: HOUR_HEIGHT,
+              margin: 0,
+              boxSizing: "border-box",
+            }}
+            id="hour"
+            key={label}
+          >
+            <hr style={{ margin: 0 }} />
+            <p style={{ margin: 0 }}>{label}</p>
           </div>
         ))}
-        <hr />
+        <hr style={{ margin: 0 }} />
       </div>
       <div
         id="day_column"
         style={{
-          display: "flex",
-          flexDirection: "column",
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: HOURS_IN_DAY * HOUR_HEIGHT,
         }}
       >
         {data.map((event) => (
@@ -104,10 +116,12 @@ const CalendarDayView = ({ data }: CalendarDayProps) => {
             style={{
               position: "absolute",
               left: 60,
+              right: 0,
               background: "#039BE5",
               borderRadius: 4,
               border: '1px solid black',
               marginBottom: 2,
+              padding: 5,
               ...getTimePositionStyles(event.startTimeUTC, event.endTimeUTC),
             }}
           >
