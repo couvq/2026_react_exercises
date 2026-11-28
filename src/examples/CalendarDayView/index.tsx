@@ -40,20 +40,15 @@ const getRoundedTimeRange = (startDateUTC: string, endDateUTC: string) => {
 };
 
 const getTimePositionStyles = (startUTC: string, endUTC: string) => {
-  // (HOUR_HEIGHT) px per hour -> 15 mins = 100 / 4 = 25 px per 15 min, should render at 15 min increments
   const { start, end } = getRoundedTimeRange(startUTC, endUTC);
 
-  /**
-   * HOUR_HEGHT = 1am
-   * 2 * HOUR_HEIGHT = 2am
-   * 3 * HOUR_HEIGHT = 3am
-   * ...
-   */
-  // local-timezone minutes from midnight (dates are stored as UTC, rendered local)
   const startMinutesFromMidnight = start.getHours() * 60 + start.getMinutes();
+  const eventDurationMs = end.getTime() - start.getTime();
+  const eventDurationHours = eventDurationMs / (1000 * 60 * 60);
 
   return {
     top: (startMinutesFromMidnight / 60) * HOUR_HEIGHT,
+    height: eventDurationHours * HOUR_HEIGHT,
   };
 };
 
@@ -62,9 +57,11 @@ const DAY_HOUR_LABELS = Array.from({ length: HOURS_IN_DAY }).map((_, i) =>
 );
 
 /**
- * Implementation of this idea // https://dev.to/zeeshanali0704/meeting-calendar-react-challenge-471c
+ * Implementation of this idea https://dev.to/zeeshanali0704/meeting-calendar-react-challenge-471c
  *
- * TODO: compute absolute styles for each event based on start and end time
+ * TODO: Overlapping events -> update width to show all overlaps in a "bucket"
+ * TODO: recurring events -> data should only show up once in our input but should show up matching recurrence string in input
+ * TODO: all day events -> reserve a small section at the top for all day events
  */
 const CalendarDayView = ({ data }: CalendarDayProps) => {
   return (
@@ -109,7 +106,8 @@ const CalendarDayView = ({ data }: CalendarDayProps) => {
               left: 60,
               background: "#039BE5",
               borderRadius: 4,
-              marginBottom: 1,
+              border: '1px solid black',
+              marginBottom: 2,
               ...getTimePositionStyles(event.startTimeUTC, event.endTimeUTC),
             }}
           >
