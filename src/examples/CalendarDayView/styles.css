@@ -44,4 +44,5 @@
   border: 1px solid black;
   margin-bottom: 2px;
   padding: 5px;
+  overflow-y: scroll;
 }

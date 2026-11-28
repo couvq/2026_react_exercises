@@ -15,7 +15,7 @@ interface CalendarDayProps {
 }
 
 const HOURS_IN_DAY = 24;
-const HOUR_HEIGHT = 100; // height of each hour on the day view
+const HOUR_HEIGHT = 200; // height of each hour on the day view
 
 const getLabel = (hour: number): string => {
   if (hour === 0) return "12 AM";
@@ -92,18 +92,19 @@ const getTimePositionStyles = (
  * @returns Event[][] Groups of overlapping events
  */
 const groupOverlappingEvents = (data: Event[]): Event[][] => {
-  data.sort(
+  const sortedData = Array.from(data);
+  sortedData.sort(
     (a, b) =>
       new Date(a.startTimeUTC).getTime() - new Date(b.startTimeUTC).getTime(),
   );
   const groups: Event[][] = [];
-  if (!data.length) return [];
+  if (!sortedData.length) return [];
 
-  let endTimeMs: number = new Date(data[0].endTimeUTC).getTime();
-  let currentGroup: Event[] = [data[0]];
+  let endTimeMs: number = new Date(sortedData[0].endTimeUTC).getTime();
+  let currentGroup: Event[] = [sortedData[0]];
 
-  for (let i = 1; i < data.length; i++) {
-    const currentEvent = data[i];
+  for (let i = 1; i < sortedData.length; i++) {
+    const currentEvent = sortedData[i];
     const currentEventStartTimeMs = new Date(
       currentEvent.startTimeUTC,
     ).getTime();
@@ -115,7 +116,7 @@ const groupOverlappingEvents = (data: Event[]): Event[][] => {
     } else {
       // event is not part of the current group
       groups.push(currentGroup);
-      currentGroup = [data[i]];
+      currentGroup = [sortedData[i]];
       endTimeMs = Math.max(endTimeMs, currentEventEndTimeMs);
     }
   }
