@@ -43,8 +43,17 @@ const getTimePositionStyles = (startUTC: string, endUTC: string) => {
   // (HOUR_HEIGHT) px per hour -> 15 mins = 100 / 4 = 25 px per 15 min, should render at 15 min increments
   const { start, end } = getRoundedTimeRange(startUTC, endUTC);
 
+  /**
+   * HOUR_HEGHT = 1am
+   * 2 * HOUR_HEIGHT = 2am
+   * 3 * HOUR_HEIGHT = 3am
+   * ...
+   */
+  // local-timezone minutes from midnight (dates are stored as UTC, rendered local)
+  const startMinutesFromMidnight = start.getHours() * 60 + start.getMinutes();
+
   return {
-    top: 200, // 2am
+    top: (startMinutesFromMidnight / 60) * HOUR_HEIGHT,
   };
 };
 
@@ -77,7 +86,7 @@ const CalendarDayView = ({ data }: CalendarDayProps) => {
         }}
       >
         {DAY_HOUR_LABELS.map((label, i) => (
-          <div style={{ color: "white", height: HOUR_HEIGHT }} id="hour">
+          <div style={{ color: "white", height: HOUR_HEIGHT }} id="hour" key={label}>
             <hr />
             <p>{label}</p>
           </div>
