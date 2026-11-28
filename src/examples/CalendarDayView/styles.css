@@ -26,14 +26,13 @@
 .calendar-day-column {
   position: absolute;
   top: 0;
-  left: 0;
+  left: 60px;
   right: 0;
 }
 
 .calendar-event {
   position: absolute;
-  left: 60px;
-  right: 0;
+  width: 100%;
   background: #039be5;
   color: #000;
   border-radius: 4px;
