@@ -1,0 +1,43 @@
+.calendar-container {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  background: black;
+  max-height: 100vh;
+  overflow: scroll;
+}
+
+.calendar-background {
+  width: 100vw;
+}
+
+.calendar-hour {
+  color: white;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.calendar-hour hr,
+.calendar-hour p,
+.calendar-background > hr {
+  margin: 0;
+}
+
+.calendar-day-column {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.calendar-event {
+  position: absolute;
+  left: 60px;
+  right: 0;
+  background: #039be5;
+  color: #000;
+  border-radius: 4px;
+  border: 1px solid black;
+  margin-bottom: 2px;
+  padding: 5px;
+}
