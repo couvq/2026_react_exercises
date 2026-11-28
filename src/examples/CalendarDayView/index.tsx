@@ -64,17 +64,64 @@ const getRoundedTimeRange = (startDateUTC: string, endDateUTC: string) => {
   return { start, end };
 };
 
-const getTimePositionStyles = (startUTC: string, endUTC: string) => {
+const getTimePositionStyles = (
+  startUTC: string,
+  endUTC: string,
+  groupLength: number,
+  indexInGroup: number,
+) => {
   const { start, end } = getRoundedTimeRange(startUTC, endUTC);
 
   const startMinutesFromMidnight = start.getHours() * 60 + start.getMinutes();
   const eventDurationMs = end.getTime() - start.getTime();
   const eventDurationHours = eventDurationMs / (1000 * 60 * 60);
 
+  const width = `calc(100% / ${groupLength})`;
+  const left = `calc((100% / ${groupLength}) * ${indexInGroup})`;
+
   return {
     top: (startMinutesFromMidnight / 60) * HOUR_HEIGHT,
+    width,
+    left,
     height: eventDurationHours * HOUR_HEIGHT,
   };
+};
+
+/**
+ * Groups events by overlap, events should compute their width based on how many events are grouped together.
+ * @returns Event[][] Groups of overlapping events
+ */
+const groupOverlappingEvents = (data: Event[]): Event[][] => {
+  data.sort(
+    (a, b) =>
+      new Date(a.startTimeUTC).getTime() - new Date(b.startTimeUTC).getTime(),
+  );
+  const groups: Event[][] = [];
+  if (!data.length) return [];
+
+  let endTimeMs: number = new Date(data[0].endTimeUTC).getTime();
+  let currentGroup: Event[] = [data[0]];
+
+  for (let i = 1; i < data.length; i++) {
+    const currentEvent = data[i];
+    const currentEventStartTimeMs = new Date(
+      currentEvent.startTimeUTC,
+    ).getTime();
+    const currentEventEndTimeMs = new Date(currentEvent.endTimeUTC).getTime();
+
+    if (currentEventStartTimeMs < endTimeMs) {
+      currentGroup.push(currentEvent);
+      endTimeMs = Math.max(endTimeMs, currentEventEndTimeMs);
+    } else {
+      // event is not part of the current group
+      groups.push(currentGroup);
+      currentGroup = [data[i]];
+      endTimeMs = Math.max(endTimeMs, currentEventEndTimeMs);
+    }
+  }
+  groups.push(currentGroup);
+
+  return groups;
 };
 
 const DAY_HOUR_LABELS = Array.from({ length: HOURS_IN_DAY }).map((_, i) =>
@@ -84,11 +131,13 @@ const DAY_HOUR_LABELS = Array.from({ length: HOURS_IN_DAY }).map((_, i) =>
 /**
  * Implementation of this idea https://dev.to/zeeshanali0704/meeting-calendar-react-challenge-471c
  *
- * TODO: Overlapping events -> update width to show all overlaps in a "bucket", basically a variant of this problem https://leetcode.com/problems/merge-intervals/
+ * Feature: Overlapping events -> update width to show all overlaps in a "bucket", basically a variant of this problem https://leetcode.com/problems/merge-intervals/
  * TODO: recurring events -> data should only show up once in our input but should show up matching recurrence string in input
  * TODO: all day events -> reserve a small section at the top for all day events
  */
 const CalendarDayView = ({ data }: CalendarDayProps) => {
+  const overlappingEvents = groupOverlappingEvents(data);
+
   return (
     <div id="container" className="calendar-container">
       <div id="background" className="calendar-background">
@@ -110,16 +159,25 @@ const CalendarDayView = ({ data }: CalendarDayProps) => {
         className="calendar-day-column"
         style={{ height: HOURS_IN_DAY * HOUR_HEIGHT }}
       >
-        {data.map((event) => (
-          <div
-            id={`event_${event.id}`}
-            key={`event_${event.id}`}
-            className="calendar-event"
-            style={getTimePositionStyles(event.startTimeUTC, event.endTimeUTC)}
-          >
-            <h3>{event.title}</h3>
-            <p>{getTimeRangeLabel(event.startTimeUTC, event.endTimeUTC)}</p>
-            <p>{event.description}</p>
+        {overlappingEvents.map((currentGroup, i) => (
+          <div id={`group_${i}`} className="event_group">
+            {currentGroup.map((event, eventIndex) => (
+              <div
+                id={`event_${event.id}`}
+                key={`event_${event.id}`}
+                className="calendar-event"
+                style={getTimePositionStyles(
+                  event.startTimeUTC,
+                  event.endTimeUTC,
+                  currentGroup.length,
+                  eventIndex,
+                )}
+              >
+                <h3>{event.title}</h3>
+                <p>{getTimeRangeLabel(event.startTimeUTC, event.endTimeUTC)}</p>
+                <p>{event.description}</p>
+              </div>
+            ))}
           </div>
         ))}
       </div>

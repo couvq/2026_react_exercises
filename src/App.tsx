@@ -1,12 +1,21 @@
-import CalendarDayView, { type CalendarDay } from "./examples/CalendarDayView";
+import CalendarDayView, { type Event } from "./examples/CalendarDayView";
 
-const TEST_DATA: CalendarDay[] = [
+const TEST_DATA: Event[] = [
   {
     id: "1",
     title: "Morning coffee",
     description: "2 americanos",
     startTimeUTC: "2026-11-28T12:00:00.000Z",
     endTimeUTC: "2026-11-28T14:00:00.000Z",
+    occursEvery: undefined,
+    isAllDay: false,
+  },
+  {
+    id: "5",
+    title: "Team standup",
+    description: "Daily sync with the team",
+    startTimeUTC: "2026-11-28T12:30:00.000Z",
+    endTimeUTC: "2026-11-28T13:30:00.000Z",
     occursEvery: undefined,
     isAllDay: false,
   },

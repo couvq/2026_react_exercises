@@ -25,14 +25,19 @@
 
 .calendar-day-column {
   position: absolute;
-  top: 0;
-  left: 60px;
-  right: 0;
+  top: 0; /* start at top of timeline */
+  left: 60px; /* shift over 60px from the left to avoid overlapping the time entries */
+  right: 0; /* make event column full width */
+}
+
+.event_group {
+  display: flex;
+  flex-direction: row;
 }
 
 .calendar-event {
   position: absolute;
-  width: 100%;
+  width: 100%; /* default to 100% of the column width for non-overlapping events, overlapping events will have this style calculated dynamically */
   background: #039be5;
   color: #000;
   border-radius: 4px;
