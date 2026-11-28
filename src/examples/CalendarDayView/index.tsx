@@ -23,13 +23,38 @@ const getLabel = (hour: number): string => {
   return `${hour - 12} PM`;
 };
 
+const getRoundedTimeRange = (startDateUTC: string, endDateUTC: string) => {
+  const startDate = new Date(startDateUTC);
+  const endDate = new Date(endDateUTC);
+
+  const FIFTEEN_MINS_MS = 15 * 60 * 1000;
+
+  const start = new Date(
+    Math.round(startDate.getTime() / FIFTEEN_MINS_MS) * FIFTEEN_MINS_MS,
+  );
+  const end = new Date(
+    Math.round(endDate.getTime() / FIFTEEN_MINS_MS) * FIFTEEN_MINS_MS,
+  );
+
+  return { start, end };
+};
+
+const getTimePositionStyles = (startUTC: string, endUTC: string) => {
+  // (HOUR_HEIGHT) px per hour -> 15 mins = 100 / 4 = 25 px per 15 min, should render at 15 min increments
+  const { start, end } = getRoundedTimeRange(startUTC, endUTC);
+
+  return {
+    top: 200, // 2am
+  };
+};
+
 const DAY_HOUR_LABELS = Array.from({ length: HOURS_IN_DAY }).map((_, i) =>
   getLabel(i),
 );
 
 /**
  * Implementation of this idea // https://dev.to/zeeshanali0704/meeting-calendar-react-challenge-471c
- * 
+ *
  * TODO: compute absolute styles for each event based on start and end time
  */
 const CalendarDayView = ({ data }: CalendarDayProps) => {
@@ -49,13 +74,10 @@ const CalendarDayView = ({ data }: CalendarDayProps) => {
         id="background"
         style={{
           width: "100vw",
-          display: "flex",
-          flexDirection: "column",
-          gap: HOUR_HEIGHT,
         }}
       >
         {DAY_HOUR_LABELS.map((label, i) => (
-          <div style={{ color: "white" }} id="hour">
+          <div style={{ color: "white", height: HOUR_HEIGHT }} id="hour">
             <hr />
             <p>{label}</p>
           </div>
@@ -65,8 +87,6 @@ const CalendarDayView = ({ data }: CalendarDayProps) => {
       <div
         id="day_column"
         style={{
-          position: "absolute",
-          left: 50,
           display: "flex",
           flexDirection: "column",
         }}
@@ -75,7 +95,14 @@ const CalendarDayView = ({ data }: CalendarDayProps) => {
           <div
             id={`event_${event.id}`}
             key={`event_${event.id}`}
-            style={{ background: "#039BE5", borderRadius: 4, marginBottom: 1 }}
+            style={{
+              position: "absolute",
+              left: 60,
+              background: "#039BE5",
+              borderRadius: 4,
+              marginBottom: 1,
+              ...getTimePositionStyles(event.startTimeUTC, event.endTimeUTC),
+            }}
           >
             <h3>{event.title}</h3>
             <p>{event.description}</p>
