@@ -165,6 +165,25 @@ const TEST_DATA: Event[] = [
     occursEvery: undefined,
     isAllDay: false,
   },
+  // --- All-day events ---
+  {
+    id: "18",
+    title: "Company holiday",
+    description: "Offices closed — no meetings scheduled",
+    startTimeUTC: "2026-11-28T00:00:00.000Z",
+    endTimeUTC: "2026-11-29T00:00:00.000Z",
+    occursEvery: undefined,
+    isAllDay: true,
+  },
+  {
+    id: "19",
+    title: "Sarah out of office",
+    description: "Sarah is on PTO for the full day",
+    startTimeUTC: "2026-11-28T00:00:00.000Z",
+    endTimeUTC: "2026-11-29T00:00:00.000Z",
+    occursEvery: undefined,
+    isAllDay: true,
+  },
 ];
 
 const App = () => <CalendarDayView data={TEST_DATA} />;

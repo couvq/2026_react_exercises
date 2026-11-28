@@ -91,14 +91,25 @@ const getTimePositionStyles = (
  * Groups events by overlap, events should compute their width based on how many events are grouped together.
  * @returns Event[][] Groups of overlapping events
  */
-const groupOverlappingEvents = (data: Event[]): Event[][] => {
-  const sortedData = Array.from(data);
+const groupOverlappingEvents = (
+  data: Event[],
+): {
+  allDayEvents: Event[];
+  groups: Event[][];
+} => {
+  const allDayEvents = data.filter((event) => event.isAllDay);
+  const withoutAllDayEvents = data.filter((event) => !event.isAllDay);
+  const sortedData = Array.from(withoutAllDayEvents);
   sortedData.sort(
     (a, b) =>
       new Date(a.startTimeUTC).getTime() - new Date(b.startTimeUTC).getTime(),
   );
   const groups: Event[][] = [];
-  if (!sortedData.length) return [];
+  if (!sortedData.length)
+    return {
+      allDayEvents,
+      groups: [],
+    };
 
   let endTimeMs: number = new Date(sortedData[0].endTimeUTC).getTime();
   let currentGroup: Event[] = [sortedData[0]];
@@ -122,7 +133,10 @@ const groupOverlappingEvents = (data: Event[]): Event[][] => {
   }
   groups.push(currentGroup);
 
-  return groups;
+  return {
+    allDayEvents,
+    groups,
+  };
 };
 
 const DAY_HOUR_LABELS = Array.from({ length: HOURS_IN_DAY }).map((_, i) =>
@@ -132,55 +146,74 @@ const DAY_HOUR_LABELS = Array.from({ length: HOURS_IN_DAY }).map((_, i) =>
 /**
  * Implementation of this idea https://dev.to/zeeshanali0704/meeting-calendar-react-challenge-471c
  *
- * Feature: Overlapping events -> update width to show all overlaps in a "bucket", basically a variant of this problem https://leetcode.com/problems/merge-intervals/
+ * Feature: Overlapping events -> update width to show all overlaps in a "bucket", basically a variant of this problem https://leetcode.com/problems/merge-intervals/  * TODO: all day events -> reserve a small section at the top for all day events
  * TODO: recurring events -> data should only show up once in our input but should show up matching recurrence string in input
- * TODO: all day events -> reserve a small section at the top for all day events
  */
 const CalendarDayView = ({ data }: CalendarDayProps) => {
-  const overlappingEvents = groupOverlappingEvents(data);
+  const { allDayEvents, groups: overlappingEvents } =
+    groupOverlappingEvents(data);
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   return (
-    <div id="container" className="calendar-container">
-      <div id="background" className="calendar-background">
-        {DAY_HOUR_LABELS.map((label) => (
-          <div
-            className="calendar-hour"
-            style={{ height: HOUR_HEIGHT }}
-            id="hour"
-            key={label}
-          >
-            <hr />
-            <p>{label}</p>
-          </div>
-        ))}
-        <hr />
+    <div className="backdrop">
+      <div className="top_section">
+        <p className="timezone">{timeZone}</p>
+        <div id="all_day_events" className="all_day_events">
+          {allDayEvents.map((event) => (
+            <div
+              id={`event_${event.id}`}
+              key={`event_${event.id}`}
+              className="all_day_event"
+            >
+              <h3>{event.title}</h3>
+            </div>
+          ))}
+        </div>
       </div>
-      <div
-        id="day_column"
-        className="calendar-day-column"
-        style={{ height: HOURS_IN_DAY * HOUR_HEIGHT }}
-      >
-        {overlappingEvents.map((currentGroup, i) => (
-          <div id={`group_${i}`} className="event_group">
-            {currentGroup.map((event, eventIndex) => (
-              <div
-                id={`event_${event.id}`}
-                key={`event_${event.id}`}
-                className="calendar-event"
-                style={getTimePositionStyles(
-                  event.startTimeUTC,
-                  event.endTimeUTC,
-                  currentGroup.length,
-                  eventIndex,
-                )}
-              >
-                <h3>{event.title}</h3>
-                <p>{getTimeRangeLabel(event.startTimeUTC, event.endTimeUTC)}</p>
-                <p>{event.description}</p>
-              </div>
-            ))}
-          </div>
-        ))}
+      <div id="container" className="calendar-container">
+        <div id="background" className="calendar-background">
+          {DAY_HOUR_LABELS.map((label) => (
+            <div
+              className="calendar-hour"
+              style={{ height: HOUR_HEIGHT }}
+              id="hour"
+              key={label}
+            >
+              <hr />
+              <p>{label}</p>
+            </div>
+          ))}
+          <hr />
+        </div>
+        <div
+          id="day_column"
+          className="calendar-day-column"
+          style={{ height: HOURS_IN_DAY * HOUR_HEIGHT }}
+        >
+          {overlappingEvents.map((currentGroup, i) => (
+            <div id={`group_${i}`} className="event_group">
+              {currentGroup.map((event, eventIndex) => (
+                <div
+                  id={`event_${event.id}`}
+                  key={`event_${event.id}`}
+                  className="calendar-event"
+                  style={getTimePositionStyles(
+                    event.startTimeUTC,
+                    event.endTimeUTC,
+                    currentGroup.length,
+                    eventIndex,
+                  )}
+                >
+                  <h3>{event.title}</h3>
+                  <p>
+                    {getTimeRangeLabel(event.startTimeUTC, event.endTimeUTC)}
+                  </p>
+                  <p>{event.description}</p>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

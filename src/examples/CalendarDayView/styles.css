@@ -3,8 +3,6 @@
   display: flex;
   flex-direction: row;
   background: black;
-  max-height: 100vh;
-  overflow: scroll;
 }
 
 .calendar-background {
@@ -45,4 +43,37 @@
   margin-bottom: 2px;
   padding: 5px;
   overflow-y: scroll;
+}
+
+.backdrop {
+  position: relative;
+  max-height: 100vh;
+  overflow: auto;
+}
+
+.top_section {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: black;
+  display: flex;
+  flex-direction: row;
+
+  p.timezone {
+    color: white;
+  }
+
+  .all_day_events {
+    width: 100%;
+
+    .all_day_event {
+      width: 100%;
+      background: #039be5;
+      color: #000;
+      border-radius: 4px;
+      border: 1px solid black;
+      padding: 5px;
+      overflow-y: scroll;
+    }
+  }
 }
