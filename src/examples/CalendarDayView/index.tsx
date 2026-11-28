@@ -152,12 +152,17 @@ const DAY_HOUR_LABELS = Array.from({ length: HOURS_IN_DAY }).map((_, i) =>
 const CalendarDayView = ({ data }: CalendarDayProps) => {
   const { allDayEvents, groups: overlappingEvents } =
     groupOverlappingEvents(data);
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZoneName: "shortOffset",
+  }).formatToParts(new Date());
+
+  const gmtOffset = parts.find((part) => part.type === "timeZoneName")?.value;
 
   return (
     <div className="backdrop">
       <div className="top_section">
-        <p className="timezone">{timeZone}</p>
+        <p className="timezone">{gmtOffset}</p>
         <div id="all_day_events" className="all_day_events">
           {allDayEvents.map((event) => (
             <div

@@ -58,9 +58,11 @@
   background-color: black;
   display: flex;
   flex-direction: row;
+  gap: 10px;
 
   p.timezone {
     color: white;
+    min-width: max-content;
   }
 
   .all_day_events {
