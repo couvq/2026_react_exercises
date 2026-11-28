@@ -16,42 +16,59 @@ const HOURS_IN_DAY = 24;
 const HOUR_HEIGHT = 100; // height of each hour on the day view
 
 const getLabel = (hour: number): string => {
-  if (hour < 12) return `${hour} AM`;
+  if (hour === 0) return "12 AM";
   if (hour === 12) return "12 PM";
+
+  if (hour < 12) return `${hour} AM`;
   return `${hour - 12} PM`;
 };
 
 const DAY_HOUR_LABELS = Array.from({ length: HOURS_IN_DAY }).map((_, i) =>
-  getLabel(i + 1),
+  getLabel(i),
 );
 
 /**
  * Implementation of this idea // https://dev.to/zeeshanali0704/meeting-calendar-react-challenge-471c
+ * 
+ * TODO: compute absolute styles for each event based on start and end time
  */
 const CalendarDayView = ({ data }: CalendarDayProps) => {
   return (
     <div
       id="container"
       style={{
+        position: "relative",
         display: "flex",
         flexDirection: "row",
         background: "black",
+        maxHeight: "100vh",
+        overflow: "scroll",
       }}
     >
-      <div id="day_labels" style={{ minWidth: "max-content" }}>
-        {DAY_HOUR_LABELS.map((label) => (
-          <div style={{ color: "white" }} id="day_label">
-            {label}
+      <div
+        id="background"
+        style={{
+          width: "100vw",
+          display: "flex",
+          flexDirection: "column",
+          gap: HOUR_HEIGHT,
+        }}
+      >
+        {DAY_HOUR_LABELS.map((label, i) => (
+          <div style={{ color: "white" }} id="hour">
+            <hr />
+            <p>{label}</p>
           </div>
         ))}
+        <hr />
       </div>
       <div
         id="day_column"
         style={{
+          position: "absolute",
+          left: 50,
           display: "flex",
           flexDirection: "column",
-          height: "100%",
-          width: "100%",
         }}
       >
         {data.map((event) => (
