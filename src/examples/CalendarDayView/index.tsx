@@ -1,3 +1,4 @@
+import { useEffect, useRef, type CSSProperties } from "react";
 import "./styles.css";
 
 export interface Event {
@@ -64,12 +65,28 @@ const getRoundedTimeRange = (startDateUTC: string, endDateUTC: string) => {
   return { start, end };
 };
 
+const getCurrentTimeBarStyles = (): CSSProperties => {
+  const currentTime = new Date();
+  const minutesFromMidnight =
+    currentTime.getHours() * 60 + currentTime.getMinutes();
+
+  return {
+    backgroundColor: "red",
+    position: "absolute",
+    width: "100%",
+    height: 2,
+    zIndex: 1000,
+    top: (minutesFromMidnight / 60) * HOUR_HEIGHT,
+    scrollMarginTop: HOUR_HEIGHT,
+  };
+};
+
 const getTimePositionStyles = (
   startUTC: string,
   endUTC: string,
   groupLength: number,
   indexInGroup: number,
-) => {
+): CSSProperties => {
   const { start, end } = getRoundedTimeRange(startUTC, endUTC);
 
   const startMinutesFromMidnight = start.getHours() * 60 + start.getMinutes();
@@ -89,7 +106,7 @@ const getTimePositionStyles = (
 
 /**
  * Groups events by overlap, events should compute their width based on how many events are grouped together.
- * @returns Event[][] Groups of overlapping events
+ * @returns Object containing allDayEvents and groups of events to be rendered
  */
 const groupOverlappingEvents = (
   data: Event[],
@@ -150,14 +167,21 @@ const DAY_HOUR_LABELS = Array.from({ length: HOURS_IN_DAY }).map((_, i) =>
  * TODO: recurring events -> data should only show up once in our input but should show up matching recurrence string in input
  */
 const CalendarDayView = ({ data }: CalendarDayProps) => {
+  const currentTimeRef = useRef<HTMLDivElement>(null);
   const { allDayEvents, groups: overlappingEvents } =
     groupOverlappingEvents(data);
 
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZoneName: "shortOffset",
   }).formatToParts(new Date());
-
   const gmtOffset = parts.find((part) => part.type === "timeZoneName")?.value;
+
+  useEffect(() => {
+    currentTimeRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, []);
 
   return (
     <div className="backdrop">
@@ -195,6 +219,7 @@ const CalendarDayView = ({ data }: CalendarDayProps) => {
           className="calendar-day-column"
           style={{ height: HOURS_IN_DAY * HOUR_HEIGHT }}
         >
+          <div ref={currentTimeRef} style={getCurrentTimeBarStyles()} />
           {overlappingEvents.map((currentGroup, i) => (
             <div id={`group_${i}`} className="event_group">
               {currentGroup.map((event, eventIndex) => (
