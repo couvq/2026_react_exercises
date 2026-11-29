@@ -13,6 +13,8 @@ export interface Event {
 
 interface CalendarDayProps {
   data: Event[];
+  /** The local calendar day to render. Only events overlapping this day are shown. */
+  day: Date;
 }
 
 const HOURS_IN_DAY = 24;
@@ -104,6 +106,41 @@ const getTimePositionStyles = (
   };
 };
 
+/** Whether two dates fall on the same local calendar day. */
+const isSameLocalDay = (a: Date, b: Date): boolean =>
+  a.getFullYear() === b.getFullYear() &&
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate();
+
+/**
+ * Returns the local [start, end) boundaries of the given day, where `start` is
+ * local midnight and `end` is the following local midnight.
+ */
+const getDayBounds = (day: Date): { start: Date; end: Date } => {
+  const start = new Date(day);
+  start.setHours(0, 0, 0, 0);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 1);
+  return { start, end };
+};
+
+/**
+ * Keeps only events that overlap the given local day. An event overlaps when it
+ * starts before the day ends and ends after the day starts, so multi-day and
+ * all-day events that touch the day are included.
+ */
+const filterEventsForDay = (data: Event[], day: Date): Event[] => {
+  const { start, end } = getDayBounds(day);
+  const dayStartMs = start.getTime();
+  const dayEndMs = end.getTime();
+
+  return data.filter((event) => {
+    const eventStartMs = new Date(event.startTimeUTC).getTime();
+    const eventEndMs = new Date(event.endTimeUTC).getTime();
+    return eventStartMs < dayEndMs && eventEndMs > dayStartMs;
+  });
+};
+
 /**
  * Groups events by overlap, events should compute their width based on how many events are grouped together.
  * @returns Object containing allDayEvents and groups of events to be rendered
@@ -166,10 +203,14 @@ const DAY_HOUR_LABELS = Array.from({ length: HOURS_IN_DAY }).map((_, i) =>
  * Feature: Overlapping events -> update width to show all overlaps in a "bucket", basically a variant of this problem https://leetcode.com/problems/merge-intervals/  * TODO: all day events -> reserve a small section at the top for all day events
  * TODO: recurring events -> data should only show up once in our input but should show up matching recurrence string in input
  */
-const CalendarDayView = ({ data }: CalendarDayProps) => {
+const CalendarDayView = ({ data, day }: CalendarDayProps) => {
   const currentTimeRef = useRef<HTMLDivElement>(null);
+  const eventsForDay = filterEventsForDay(data, day);
   const { allDayEvents, groups: overlappingEvents } =
-    groupOverlappingEvents(data);
+    groupOverlappingEvents(eventsForDay);
+
+  // The current-time bar only makes sense when viewing today.
+  const isToday = isSameLocalDay(day, new Date());
 
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZoneName: "shortOffset",
@@ -177,11 +218,12 @@ const CalendarDayView = ({ data }: CalendarDayProps) => {
   const gmtOffset = parts.find((part) => part.type === "timeZoneName")?.value;
 
   useEffect(() => {
+    if (!isToday) return;
     currentTimeRef.current?.scrollIntoView({
       behavior: "smooth",
       block: "start",
     });
-  }, []);
+  }, [isToday]);
 
   return (
     <div className="backdrop">
@@ -219,7 +261,9 @@ const CalendarDayView = ({ data }: CalendarDayProps) => {
           className="calendar-day-column"
           style={{ height: HOURS_IN_DAY * HOUR_HEIGHT }}
         >
-          <div ref={currentTimeRef} style={getCurrentTimeBarStyles()} />
+          {isToday && (
+            <div ref={currentTimeRef} style={getCurrentTimeBarStyles()} />
+          )}
           {overlappingEvents.map((currentGroup, i) => (
             <div id={`group_${i}`} className="event_group">
               {currentGroup.map((event, eventIndex) => (

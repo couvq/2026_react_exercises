@@ -204,6 +204,6 @@ const TEST_DATA: Event[] = [
   },
 ];
 
-const App = () => <CalendarDayView data={TEST_DATA} />;
+const App = () => <CalendarDayView data={TEST_DATA} day={new Date()} />;
 
 export default App;
